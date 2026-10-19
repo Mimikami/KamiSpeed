@@ -19,22 +19,30 @@ jobs:
         id: rel
         run: |
           curl -s -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
             https://api.github.com/repos/Mimikami/KamiSpeed/releases/latest > release.json
-          TAG=$(python3 -c "import json;print(json.load(open('release.json'))['tag_name'])")
+          if ! jq -e '.tag_name' release.json >/dev/null 2>&1; then
+            echo "::error::release.json 异常: $(cat release.json)"
+            exit 1
+          fi
+          TAG=$(jq -r '.tag_name' release.json)
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          python3 -c "import json;d=json.load(open('release.json'));apks=[a['browser_download_url'] for a in d.get('assets',[]) if a['name'].endswith('.apk')];open('apk_url.txt','w').write(apks[0] if apks else '')"
+          jq -r '[.assets[] | select(.name | endswith(".apk")) | .browser_download_url][0] // empty' release.json > apk_url.txt
 
       - name: 下载 APK
         run: |
           if [ -s apk_url.txt ]; then
-            curl -L --fail -o docs/KamiSpeed.apk "$(cat apk_url.txt)"
+            curl -L --fail -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+              -o docs/KamiSpeed.apk "$(cat apk_url.txt)"
           else
             echo "::warning::未找到 APK 资产"
           fi
 
       - name: 写入 version.json
         run: |
-          python3 -c "import json;d=json.load(open('release.json'));ver=d.get('tag_name','').lstrip('v') or '0';json.dump({'version': ver, 'apk': 'KamiSpeed.apk'}, open('docs/version.json','w'), ensure_ascii=False)"
+          VER=$(jq -r '.tag_name // ""' release.json | sed 's/^v//')
+          [ -n "$VER" ] || VER=0
+          jq -n --arg ver "$VER" --arg apk "KamiSpeed.apk" '{version: $ver, apk: $apk}' > docs/version.json
 
       - name: 提交并推送（有变化才推，触发 Pages 重新部署）
         run: |
