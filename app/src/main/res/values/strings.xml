@@ -1,4 +1,156 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">KamiSpeed</string>
+    <string name="app_header_title">KamiSpeed</string>
+    <string name="app_subtitle">Open-source no-root Android game speeder</string>
+
+    <!-- Navigation -->
+    <string name="tab_games">Games</string>
+    <string name="tab_settings_diag">Settings</string>
+
+    <!-- Notification & FloatUi -->
+    <string name="notif_channel_name">Speed Engine</string>
+    <string name="notif_channel_desc">Keeps speed engine and overlay active in background</string>
+    <string name="notif_status_paused">Paused · %1$s</string>
+    <string name="notif_status_running">Running · %1$.1fx · %2$d hooks</string>
+    <string name="notif_status_ready">Ready · Speed disabled</string>
+    <string name="notif_action_enable">Enable</string>
+    <string name="notif_action_disable">Disable</string>
+    <string name="notif_action_pause">Pause</string>
+    <string name="notif_action_resume">Resume</string>
+    <string name="notif_action_stop_guest">Stop Game</string>
+    <string name="float_turbo_warn">High multiplier (&gt;20x) may cause physics or network jitter</string>
+
+    <!-- Games Hub -->
+    <string name="action_add_app">Add</string>
+    <string name="action_launch">Launch</string>
+    <string name="action_return_game">Return</string>
+    <string name="action_stop_game">Stop</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_grant">Grant</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_close">Close</string>
+
+    <string name="running_pill_title">Running: %1$s</string>
+    <string name="empty_games_title">No games added yet</string>
+    <string name="empty_games_desc">Add your installed games to configure independent speed profiles, launch modes, and sandbox backups.</string>
+    <string name="empty_games_cta">Add Games</string>
+
+    <string name="badge_auto_speed">Auto %1$s</string>
+    <string name="badge_manual_speed">Preset %1$s</string>
+    <string name="badge_abi_warn_32_on_64">32-bit only (unsupported on 64-bit-only device)</string>
+    <string name="badge_abi_warn_64_on_32">64-bit only</string>
+
+    <!-- Onboarding / Permissions -->
+    <string name="perm_card_title">First-Run Setup &amp; Permissions</string>
+    <string name="perm_card_subtitle">Grant these permissions for reliable overlay &amp; background stability</string>
+    <string name="perm_overlay">Floating Overlay</string>
+    <string name="perm_overlay_desc">Required to show the speed panel inside games</string>
+    <string name="perm_notif">Notifications</string>
+    <string name="perm_notif_desc">Keeps foreground service &amp; quick controls alive</string>
+    <string name="perm_battery">Ignore Battery Optimization</string>
+    <string name="perm_battery_desc">Prevents system from killing background container</string>
+    <string name="perm_granted">Granted</string>
+    <string name="perm_missing">Needed</string>
+
+    <string name="oem_tip_xiaomi">HyperOS / MIUI: Enable "Display pop-up windows while running in background" and "Autostart" in App Info.</string>
+    <string name="oem_tip_oppo">ColorOS / realmeUI: Allow "Background running" &amp; "Floating window" in App Info -> Battery.</string>
+    <string name="oem_tip_vivo">OriginOS / Funtouch: Enable "Allow background high power" and "Floating window" in iManager / App Info.</string>
+    <string name="oem_tip_huawei">HarmonyOS / MagicOS: Disable "Manage automatically" in App Launch and enable "Run in background".</string>
+    <string name="oem_tip_samsung">OneUI: Set Battery to "Unrestricted" in App Info -> Battery.</string>
+    <string name="oem_tip_generic">Tip: Lock KamiSpeed in Recents and set Battery to Unrestricted for long sessions.</string>
+
+    <!-- Add App Screen -->
+    <string name="add_app_title">Add Apps &amp; Games</string>
+    <string name="search_hint">Search app name or package…</string>
+    <string name="filter_user_apps">User Apps</string>
+    <string name="filter_games">Games</string>
+    <string name="filter_all">All</string>
+    <string name="tag_added">Added</string>
+    <string name="tag_add">Add</string>
+
+    <!-- Game Config Sheet -->
+    <string name="config_default_speed">Default Speed</string>
+    <string name="config_auto_enable">Auto-enable speed on launch</string>
+    <string name="config_engine_mode">Engine Mode</string>
+    <string name="mode_native">Native</string>
+    <string name="mode_native_java">Native+Java</string>
+    <string name="mode_native_java_h5">Native+H5</string>
+    <string name="mode_desc_native">Safest &amp; fastest. Hooks game native libraries (Unity, Cocos, UE, Godot).</string>
+    <string name="mode_desc_java">Also hooks ART / Android runtime for Java/Flutter timers.</string>
+    <string name="mode_desc_h5">Adds WebView JS time-warp for H5 / hybrid games.</string>
+    <string name="config_scale_io">Scale Network / IO Timeouts</string>
+    <string name="config_scale_io_desc">Speeds up poll/epoll timeouts; disable if network disconnects.</string>
+    <string name="config_spoof">Basic Environment Spoofing</string>
+    <string name="config_spoof_desc">Hides KamiSpeed from package queries &amp; masks debug flags.</string>
+    <string name="config_launch_activity">Launch Activity</string>
+    <string name="config_launch_default">System Default (LAUNCHER)</string>
+    <string name="config_pick_activity">Select Launch Activity</string>
+    <string name="config_sandbox_title">Sandbox Save Data</string>
+    <string name="config_sandbox_size">Isolated storage: %1$s</string>
+    <string name="config_backup_zip">Backup (ZIP)</string>
+    <string name="config_restore_zip">Restore (ZIP)</string>
+    <string name="config_clear_cache">Clear Cache</string>
+    <string name="config_clear_all">Reset Data</string>
+    <string name="config_remove_game">Remove from Hub</string>
+    <string name="msg_backup_ok">Backup saved (%1$s)</string>
+    <string name="msg_restore_ok">Restored %1$d files</string>
+    <string name="msg_cache_cleared">Cache cleared</string>
+    <string name="msg_data_cleared">Sandbox data reset</string>
+    <string name="msg_launch_failed_title">Launch Failed: %1$s</string>
+
+    <!-- Settings & Diagnostics -->
+    <string name="diag_section_title">Engine &amp; Compatibility Check</string>
+    <string name="diag_refresh">Refresh</string>
+    <string name="diag_copy_report">Copy Report</string>
+    <string name="diag_report_copied">Diagnostic report copied</string>
+    <string name="diag_guest_proc">Isolated :guest Process</string>
+    <string name="diag_hidden_api">HiddenApiBypass</string>
+    <string name="diag_at_hook">ActivityThread Hook</string>
+    <string name="diag_am_proxy">AM / ATM Proxy</string>
+    <string name="diag_pm_proxy">PM Spoof Proxy</string>
+    <string name="diag_bytehook">ByteHook Native Engine</string>
+    <string name="diag_status_ok">Ready</string>
+    <string name="diag_status_idle">Idle (starts on game launch)</string>
+    <string name="diag_status_fail">Check</string>
+    <string name="diag_device_info">Android %1$s (API %2$d) · %3$s</string>
+    <string name="diag_abi_info">ABIs: %1$s · 64-bit=%2$s</string>
+    <string name="diag_hooks_info">Hooked slots: %1$d · Modules: %2$s</string>
+    <string name="diag_recent_events">Recent Events (%1$d)</string>
+
+    <string name="float_section_title">Floating Panel &amp; Controls</string>
+    <string name="float_enable">Enable In-Game Floating Panel</string>
+    <string name="float_show_hud">Show Mini FPS &amp; Hook HUD</string>
+    <string name="float_auto_fade">Auto-Fade Idle Ball</string>
+    <string name="float_fade_off">Off</string>
+    <string name="float_fade_3s">3s</string>
+    <string name="float_fade_5s">5s</string>
+    <string name="float_fine_step">± Step Precision</string>
+    <string name="float_presets">Quick Preset Chips</string>
+    <string name="float_presets_reset">Reset Default</string>
+    <string name="volume_key_title">Volume Key Shortcut (In-Game)</string>
+    <string name="volume_key_off">Off</string>
+    <string name="volume_key_step">Adjust Speed (±Step)</string>
+    <string name="volume_key_pause">Toggle Pause / Resume</string>
+
+    <string name="perm_section_title">Permissions &amp; Keep-Alive</string>
+    <string name="appearance_section_title">Appearance, Language &amp; About</string>
+    <string name="theme_mode_title">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">System</string>
+    <string name="accent_title">Accent Color</string>
+    <string name="accent_emerald">Emerald</string>
+    <string name="accent_cyan">Cyan</string>
+    <string name="accent_amber">Amber</string>
+    <string name="accent_violet">Violet</string>
+    <string name="accent_dynamic">Dynamic</string>
+    <string name="language_title">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_zh">简体中文</string>
+    <string name="lang_en">English</string>
+    <string name="about_version">Version %1$s · GPL-3.0 Open Source</string>
 </resources>

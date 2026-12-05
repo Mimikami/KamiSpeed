@@ -2,56 +2,43 @@
   <a href="README.md">简体中文</a> | <a href="README.en.md">English</a>
 </p>
 
-# KamiSpeed - 耳神速
+# KamiSpeed
 
-Open-source Android game speed modifier (1x ~ 20x), no root required.
+Open-source no-root Android game speeder supporting **0.1x – 50.0x** real-time speed control and **0x Pause** on Android 11 – 16.
 
 <p align="center">
-  <img src="assets/MuMu-20261007-111135-398.png" width="360" alt="KamiSpeed screenshot">
+  <img src="assets/screenshot-v1.0.png" width="320" alt="KamiSpeed screenshot">
 </p>
 
 ## Features
 
-- **No root**: built on a virtualization container — games run inside KamiSpeed's own process, system untouched
-- **Real-time 1x ~ 20x speed control**: GOT/PLT hooking of libc time functions; drag the slider and it takes effect instantly, with a strictly continuous (never jumping backwards) time axis
-- **Floating panel / half-circle ball**: draggable panel; ✕ collapses it into an edge-snapped ball (auto-fitting text size); tap the ball to expand
-- **Channel SDK compatible**: guest services / self-broadcasts are hosted in-process, so channel logins (U8 / TFY etc.) complete normally
-- **Quick launch**: pin your games and start them at the current speed with one tap
+- **No-Root Isolated Container**: Games run inside an isolated `:guest` sandbox process without modifying the system, compatible with major channel login SDKs.
+- **0.1x – 50.0x Speed & 0x Pause**: Continuous time axis without backwards jumps, with Native / Native+Java / Native+H5 modes and automatic ABI alignment for phones and emulators.
+- **Per-Game Profiles & Save Backups**: Saves default speed, auto-enable, engine mode, and basic spoofing per game, plus one-tap ZIP backup and restore for sandbox data.
+- **Upgraded Floating Overlay**: Segmented slider, quick pause, customizable preset chips, anti-touch lock, auto-fading edge ball, volume-key shortcuts, and persistent position/state memory.
+- **Modern Material 3 UI**: Light/dark/accent themes, English & Simplified Chinese, first-run permission checklist with OEM keep-alive tips, and engine diagnostics.
 
 ## Download
 
-Grab the APK from [Releases](https://github.com/Mimikami/KamiSpeed/releases) and install it directly.
+- **Homepage**: [https://mimikami.github.io/KamiSpeed/](https://mimikami.github.io/KamiSpeed/)
+- **Releases**: [GitHub Releases](https://github.com/Mimikami/KamiSpeed/releases)
 
-## Usage
+## Quick Start
 
-1. Open KamiSpeed, toggle the switch and drag the slider to set the speed (1.0x ~ 20.0x)
-2. Tap "＋ Add" to pin games to the home panel, then tap to launch
-3. The floating panel appears in the game: slider / switch / ± adjust the speed live; ✕ collapses to a ball, tap the ball to expand
-4. If a game gets stuck on a channel SDK permission gate, long-press the shortcut and pick the real game Activity
+1. Install the APK and grant overlay, notification, and battery optimization permissions via the checklist card.
+2. Tap "+ Add" to add games to the hub, and optionally tap the gear icon to configure per-game defaults.
+3. Tap "Launch" to start the game. The floating panel opens expanded on first run and remembers its position and collapsed/expanded state.
+4. Adjust speed live using the slider, preset chips, pause button, or volume keys.
 
 ## Build
 
-Requirements: JDK 17, Android SDK (platform 34), NDK, Gradle 8.7.
+Requirements: JDK 17, Android SDK (API 35), NDK 27, CMake 3.22.1.
 
 ```bash
-# Prebuild the native library (or skip it and use the committed jniLibs)
-./tools/build-native.ps1
-
-# Assemble the debug APK
-gradle -PnativePrebuilt=true :app:assembleDebug
+./gradlew :app:assembleDebug
 ```
 
 Output: `app/build/outputs/apk/debug/app-debug.apk`.
-
-## How It Works
-
-- **Container**: only the ApplicationInfo (uid / dataDir) is patched; the framework natively builds the LoadedApk / ClassLoader / resources. Activities launch through host stubs and then get their real intent / activityInfo restored
-- **Speed hack**: hooks the GOT slots of loaded modules for libc time functions; virtual time is `virtual = anchor + (real - anchor) * scale`; sleep-family calls are shrunk by the inverse of the scale
-
-## Known Limitations
-
-- Multi-process components (e.g. independent-process download services) are not supported yet
-- While accelerating, the game's local clock runs ahead of real time (resets after restart); gameplay is server-authoritative anyway
 
 ## License
 

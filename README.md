@@ -4,63 +4,41 @@
 
 # KamiSpeed - 耳神速
 
-开源安卓免 root 游戏变速器，1x ~ 20x。
+开源安卓免 Root 游戏变速器，支持 **0.1x ~ 50.0x** 实时变速与 **0x 暂停**，兼容 Android 11 ~ 16。
 
 <p align="center">
-  <img src="assets/MuMu-20261007-111135-398.png" width="360" alt="KamiSpeed 截图">
+  <img src="assets/screenshot-v1.0.png" width="320" alt="KamiSpeed 截图">
 </p>
 
 ## 功能
 
-- **免 root**：基于虚拟容器技术，游戏跑在 KamiSpeed 自己的进程里，不改系统
-- **1x ~ 20x 实时变速**：GOT/PLT 时间函数 Hook，拖动滑杆即时生效，时间轴全程连续不回跳
-- **悬浮面板 / 半圆小球**：面板可拖动，✕ 收成吸附屏幕边缘的小球（字号自适应），点小球展开
-- **兼容渠道 SDK**：访客的 Service / 自广播在进程内托管，渠道登录（U8 / TFY 等）可正常完成
-- **快捷启动**：收藏常用游戏，一键以当前倍率启动
+- **免 Root 独立容器**：游戏运行在隔离的 `:guest` 沙盒进程中，不改系统、不刷机，兼容主流渠道 SDK 登录。
+- **0.1x ~ 50.0x 变速 & 0x 暂停**：时间轴连续不回跳，提供 Native / Native+Java / Native+H5 三档模式，自动适配真机与模拟器架构。
+- **单游配置 & 存档备份**：每款游戏独立记忆默认倍率、自动开启、引擎模式与环境伪装，支持沙盒存档 ZIP 一键备份与恢复。
+- **升级版游戏内悬浮窗**：分段滑杆、一键暂停、自定义快捷倍率、防误触锁、闲置自动贴边半透明、音量键快捷键，自动记忆上次位置与展开/收起状态。
+- **现代化界面**：Material 3 深浅色 / 主题色 / 中英切换，内置首次权限体检、厂商防杀后台指引与引擎诊断。
 
 ## 下载
 
-- **项目主页**：[https://mimikami.github.io/KamiSpeed/](https://mimikami.github.io/KamiSpeed/)（GitHub Pages）
-- **APK 直链**：`/KamiSpeed.apk`（主页同域，Cloudflare 托管）
-- [Releases](https://github.com/Mimikami/KamiSpeed/releases) 查看历史版本
+- **项目主页**：[https://mimikami.github.io/KamiSpeed/](https://mimikami.github.io/KamiSpeed/)
+- **历史版本**：[Releases](https://github.com/Mimikami/KamiSpeed/releases)
 
-### 主页与自动同步
+## 快速上手
 
-主页是纯静态页（`docs/`），可同时部署到 GitHub Pages 与 Cloudflare Pages：
-
-1. **Cloudflare Pages 部署**：Cloudflare 控制台 → Workers & Pages → 创建 Pages → 连接本仓库 → 构建命令留空、输出目录填 `docs`。之后每次推送到 master 都会自动重新部署。
-2. **APK 自动同步**：仓库内置 GitHub Action（`.github/workflows/sync-release-apk.yml`），每 6 小时检查一次最新 Release，把 APK 以固定文件名 `docs/KamiSpeed.apk` 拉入仓库并提交 —— 提交会触发 Pages 重新部署，主页下载按钮始终指向最新包。也可在 Actions 页手动 `Run workflow` 立即同步。
-
-## 使用
-
-1. 打开 KamiSpeed，勾选开关并拖动滑杆设置倍率（1.0x ~ 20.0x）
-2. 「＋ 添加」把游戏加到主面板，点击启动
-3. 悬浮面板在游戏内显示：滑杆 / 开关 / ± 实时调速；✕ 收成小球，点小球展开
-4. 若游戏卡在渠道 SDK 的权限闸门页，长按快捷项选择真实游戏 Activity 启动
+1. 安装 APK，首次打开按顶部体检卡授予悬浮窗、通知与忽略电池优化权限。
+2. 点击「＋ 添加」将游戏加入大厅，可点齿轮为每款游戏单独设置默认倍率与模式。
+3. 点击「启动」进入游戏，悬浮窗首次默认展开，后续自动记忆位置与展开/收起状态。
+4. 游戏内可通过滑杆、快捷倍率、暂停键或音量键实时调速。
 
 ## 构建
 
-环境：JDK 17、Android SDK (platform 34)、NDK、Gradle 8.7。
+环境：JDK 17、Android SDK (API 35)、NDK 27、CMake 3.22.1。
 
 ```bash
-# 预编译 native 库（或使用已提交的 jniLibs 跳过此步）
-./tools/build-native.ps1
-
-# 打 Debug 包
-gradle -PnativePrebuilt=true :app:assembleDebug
+./gradlew :app:assembleDebug
 ```
 
 产物：`app/build/outputs/apk/debug/app-debug.apk`。
-
-## 原理简述
-
-- **容器**：只修改 ApplicationInfo（uid / dataDir），由 framework 原生构建 LoadedApk / ClassLoader / 资源；Activity 经宿主 Stub 启动后还原真实 intent / activityInfo
-- **变速**：Hook 已加载模块对 libc 时间函数的 GOT 槽位，虚拟时间 `virtual = anchor + (real - anchor) * scale`；睡眠类调用按倍率反向缩放
-
-## 已知限制
-
-- 多进程组件（如独立进程下载服务）暂不支持
-- 加速期间游戏本地时钟会快于真实时间（重启后归零），对局以服务器时间为准
 
 ## License
 

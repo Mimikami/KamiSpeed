@@ -1,0 +1,26 @@
+name: CI Build
+
+on:
+  push:
+    branches: [master, "refactor/**"]
+  pull_request:
+    branches: [master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build Debug APK & Run Unit Tests
+        run: ./gradlew :speedhack:assembleDebug :container:assembleDebug :app:assembleDebug :container:testDebugUnitTest :app:testDebugUnitTest
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KamiSpeed-debug
+          path: app/build/outputs/apk/debug/app-debug.apk

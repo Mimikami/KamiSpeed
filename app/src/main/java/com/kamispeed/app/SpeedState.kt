@@ -1,77 +1,118 @@
 package com.kamispeed.app
 
 import android.content.Context
-import com.kamispeed.container.VirtualCore
-import java.util.concurrent.CopyOnWriteArrayList
+import com.kamispeed.app.data.GameProfile
+import com.kamispeed.app.data.SettingsStore
+import com.kamispeed.app.data.SpeedSliderMapping
+import com.kamispeed.container.GuestClient
+import com.kamispeed.speedhack.EngineMode
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlin.math.roundToInt
+
+data class RuntimeSpeedSnapshot(
+    val speed: Float = 2.0f,
+    val enabled: Boolean = false,
+    val paused: Boolean = false,
+    val engineMode: EngineMode = EngineMode.NATIVE,
+    val scaleIo: Boolean = false,
+    val spoofEnabled: Boolean = true,
+)
 
 /**
- * 全局变速状态：UI、悬浮面板、Service 共用一份，并负责持久化。
+ * Host-side runtime speed state synchronized with :guest over GuestClient AIDL.
  */
 object SpeedState {
 
-    private const val PREF = "kamispeed"
+    private const val PREF = "kamispeed_runtime"
     private const val KEY_SPEED = "speed"
     private const val KEY_ENABLED = "enabled"
 
-    const val MIN = 1.0f
-    const val MAX = 20.0f
+    const val MIN = SpeedSliderMapping.MIN_SPEED
+    const val MAX = SpeedSliderMapping.MAX_SPEED
 
-    private val listeners = CopyOnWriteArrayList<(Float, Boolean) -> Unit>()
+    private val _state = MutableStateFlow(RuntimeSpeedSnapshot())
+    val state: StateFlow<RuntimeSpeedSnapshot> = _state.asStateFlow()
 
-    var speed: Float = 1.0f
-        private set
+    val speed: Float get() = _state.value.speed
+    val enabled: Boolean get() = _state.value.enabled
+    val paused: Boolean get() = _state.value.paused
 
-    var enabled: Boolean = false
-        private set
+    @Volatile
+    private var appContext: Context? = null
 
-    fun init() {
-        val sp = SpeedApp.instance.getSharedPreferences(PREF, Context.MODE_PRIVATE)
-        speed = sp.getFloat(KEY_SPEED, 1.0f).coerceIn(MIN, MAX)
-        enabled = sp.getBoolean(KEY_ENABLED, false)
-        // 引擎里目前的倍率同步一次
-        VirtualCore.INSTANCE.applySpeed(speed.toDouble(), enabled)
+    fun init(context: Context) {
+        val ctx = context.applicationContext
+        appContext = ctx
+        val sp = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+        val savedSpeed = sp.getFloat(KEY_SPEED, 2.0f).coerceIn(MIN, MAX)
+        val savedEnabled = sp.getBoolean(KEY_ENABLED, false)
+        _state.value = _state.value.copy(speed = savedSpeed, enabled = savedEnabled)
+    }
+
+    fun applyProfile(profile: GameProfile) {
+        val next = RuntimeSpeedSnapshot(
+            speed = profile.defaultSpeed.coerceIn(MIN, MAX),
+            enabled = profile.autoEnableSpeed,
+            paused = false,
+            engineMode = profile.engineMode,
+            scaleIo = profile.scaleIoTimeouts,
+            spoofEnabled = profile.spoofEnabled,
+        )
+        _state.value = next
+        persist(next)
+        GuestClient.updateRuntimeConfig(next.engineMode, next.scaleIo, next.spoofEnabled)
+        GuestClient.updateSpeed(next.speed.toDouble(), next.enabled, next.paused)
     }
 
     fun setSpeed(value: Float) {
-        speed = value.coerceIn(MIN, MAX)
-        persist()
-        VirtualCore.INSTANCE.applySpeed(speed.toDouble(), enabled)
-        notifyListeners()
+        val clamped = ((value.coerceIn(MIN, MAX) * 10f).roundToInt()) / 10f
+        val next = _state.value.copy(speed = clamped.coerceIn(MIN, MAX))
+        _state.value = next
+        persist(next)
+        GuestClient.updateSpeed(next.speed.toDouble(), next.enabled, next.paused)
+    }
+
+    fun stepSpeed(delta: Float) {
+        setSpeed(_state.value.speed + delta)
     }
 
     fun setEnabled(value: Boolean) {
-        enabled = value
-        persist()
-        VirtualCore.INSTANCE.applySpeed(speed.toDouble(), enabled)
-        notifyListeners()
+        val next = _state.value.copy(enabled = value, paused = if (!value) false else _state.value.paused)
+        _state.value = next
+        persist(next)
+        GuestClient.updateSpeed(next.speed.toDouble(), next.enabled, next.paused)
+    }
+
+    fun setPaused(paused: Boolean) {
+        val next = _state.value.copy(paused = paused)
+        _state.value = next
+        GuestClient.updateSpeed(next.speed.toDouble(), next.enabled, next.paused)
+    }
+
+    fun togglePaused() {
+        setPaused(!_state.value.paused)
     }
 
     fun reset() {
-        speed = 1.0f
-        enabled = false
-        persist()
-        VirtualCore.INSTANCE.resetSpeed()
-        notifyListeners()
+        val next = _state.value.copy(speed = 1.0f, enabled = false, paused = false)
+        _state.value = next
+        persist(next)
+        GuestClient.updateSpeed(1.0, false, false)
     }
 
-    fun addListener(l: (Float, Boolean) -> Unit) {
-        listeners.add(l)
-        l(speed, enabled)
+    fun adjustByStep(direction: Int) {
+        val step = SettingsStore.settings.value.fineStep
+        setSpeed(_state.value.speed + direction * step)
     }
 
-    fun removeListener(l: (Float, Boolean) -> Unit) {
-        listeners.remove(l)
-    }
-
-    private fun notifyListeners() {
-        listeners.forEach { it(speed, enabled) }
-    }
-
-    private fun persist() {
-        SpeedApp.instance.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+    private fun persist(snap: RuntimeSpeedSnapshot) {
+        val ctx = appContext ?: return
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
             .edit()
-            .putFloat(KEY_SPEED, speed)
-            .putBoolean(KEY_ENABLED, enabled)
+            .putFloat(KEY_SPEED, snap.speed)
+            .putBoolean(KEY_ENABLED, snap.enabled)
             .apply()
     }
 }

@@ -10,26 +10,43 @@ import android.content.Intent
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
-import com.kamispeed.container.VirtualCore
+import com.kamispeed.app.data.SettingsStore
+import com.kamispeed.container.GuestClient
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
- * 前台服务：保证游戏过程中进程不被回收，并托管悬浮面板/小球。
+ * Foreground service in Host process: keeps overlay & :guest IPC alive with notification controls.
  */
 class SpeedService : Service() {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
         createChannel()
-        startForeground(NOTIFICATION_ID, buildNotification())
+        try {
+            startForeground(NOTIFICATION_ID, buildNotification())
+        } catch (_: Throwable) {
+        }
+        scope.launch {
+            SpeedState.state.collect { refreshNotification() }
+        }
+        scope.launch {
+            GuestClient.activePackage.collect { refreshNotification() }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_SHOW_PANEL -> {
                 FloatUi.attach(this)
-                FloatUi.setEnabled(true)
+                FloatUi.setEnabled(SettingsStore.settings.value.floatEnabled)
                 FloatUi.expandToPanel()
                 refreshNotification()
             }
@@ -41,74 +58,96 @@ class SpeedService : Service() {
                 SpeedState.setEnabled(!SpeedState.enabled)
                 refreshNotification()
             }
-            ACTION_SET_SPEED -> {
-                val v = intent.getFloatExtra(EXTRA_SCALE, 1.0f)
-                SpeedState.setSpeed(v.coerceIn(SpeedState.MIN, SpeedState.MAX))
+            ACTION_TOGGLE_PAUSE -> {
+                SpeedState.togglePaused()
                 refreshNotification()
             }
-            ACTION_SET_ENABLED -> {
-                SpeedState.setEnabled(intent.getBooleanExtra(EXTRA_ON, true))
+            ACTION_STOP_GUEST -> {
+                GuestClient.stopGuest()
                 refreshNotification()
             }
             ACTION_STOP -> {
                 FloatUi.setEnabled(false)
                 stopSelf()
             }
-            else -> Unit
         }
         return START_STICKY
     }
 
     override fun onDestroy() {
+        scope.cancel()
         FloatUi.destroy()
         super.onDestroy()
     }
 
     private fun createChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val nm = getSystemService(NotificationManager::class.java)
+        val nm = getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CHANNEL_ID) != null) return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "变速引擎",
+            getString(R.string.notif_channel_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "保持变速引擎在后台运行"
+            description = getString(R.string.notif_channel_desc)
             setShowBadge(false)
         }
         nm.createNotificationChannel(channel)
     }
 
     private fun buildNotification(): Notification {
-        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        else PendingIntent.FLAG_UPDATE_CURRENT
+        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
         val content = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), flags
         )
         val toggle = PendingIntent.getService(
-            this, 1,
-            Intent(this, SpeedService::class.java).setAction(ACTION_TOGGLE), flags
+            this, 1, Intent(this, SpeedService::class.java).setAction(ACTION_TOGGLE), flags
+        )
+        val pause = PendingIntent.getService(
+            this, 2, Intent(this, SpeedService::class.java).setAction(ACTION_TOGGLE_PAUSE), flags
+        )
+        val stopGuest = PendingIntent.getService(
+            this, 3, Intent(this, SpeedService::class.java).setAction(ACTION_STOP_GUEST), flags
         )
 
-        val status = if (SpeedState.enabled)
-            String.format("运行中 · %.1fx · 已挂钩 %d 个时间点", SpeedState.speed, VirtualCore.INSTANCE.hookedSlots)
-        else "已就绪 · 未开启变速"
+        val snap = SpeedState.state.value
+        val activePkg = GuestClient.activePackage.value
+        val slots = GuestClient.stats.value.hookedSlots
+
+        val status = when {
+            snap.paused -> getString(R.string.notif_status_paused, activePkg ?: getString(R.string.app_name))
+            snap.enabled -> getString(R.string.notif_status_running, snap.speed, slots)
+            else -> getString(R.string.notif_status_ready)
+        }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_compass)
-            .setContentTitle("KamiSpeed - 耳神速")
+            .setSmallIcon(R.drawable.ic_app)
+            .setContentTitle(getString(R.string.app_name))
             .setContentText(status)
             .setContentIntent(content)
-            .addAction(0, if (SpeedState.enabled) "关闭变速" else "开启变速", toggle)
+            .addAction(
+                0,
+                getString(if (snap.enabled) R.string.notif_action_disable else R.string.notif_action_enable),
+                toggle
+            )
+            .addAction(
+                0,
+                getString(if (snap.paused) R.string.notif_action_resume else R.string.notif_action_pause),
+                pause
+            )
+            .apply {
+                if (!activePkg.isNullOrEmpty()) {
+                    addAction(0, getString(R.string.notif_action_stop_guest), stopGuest)
+                }
+            }
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
     }
 
     private fun refreshNotification() {
-        val nm = getSystemService(NotificationManager::class.java)
+        val nm = getSystemService(NotificationManager::class.java) ?: return
         nm.notify(NOTIFICATION_ID, buildNotification())
     }
 
@@ -119,11 +158,9 @@ class SpeedService : Service() {
         const val ACTION_SHOW_PANEL = "com.kamispeed.app.SHOW_PANEL"
         const val ACTION_HIDE_PANEL = "com.kamispeed.app.HIDE_PANEL"
         const val ACTION_TOGGLE = "com.kamispeed.app.TOGGLE"
+        const val ACTION_TOGGLE_PAUSE = "com.kamispeed.app.TOGGLE_PAUSE"
+        const val ACTION_STOP_GUEST = "com.kamispeed.app.STOP_GUEST"
         const val ACTION_STOP = "com.kamispeed.app.STOP"
-        const val ACTION_SET_SPEED = "com.kamispeed.app.SET_SPEED"
-        const val ACTION_SET_ENABLED = "com.kamispeed.app.SET_ENABLED"
-        const val EXTRA_SCALE = "scale"
-        const val EXTRA_ON = "on"
 
         fun send(context: Context, action: String) {
             val intent = Intent(context, SpeedService::class.java).setAction(action)
@@ -133,8 +170,7 @@ class SpeedService : Service() {
                 } else {
                     context.startService(intent)
                 }
-            } catch (t: Throwable) {
-                // 后台启动前台服务受限时忽略；用户在前台操作时会再次触发
+            } catch (_: Throwable) {
             }
         }
     }

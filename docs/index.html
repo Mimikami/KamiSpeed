@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KamiSpeed - 耳神速 · 开源安卓免root游戏变速器</title>
-  <meta name="description" content="KamiSpeed（耳神速）是一款开源安卓免 root 游戏变速器，支持 1x~20x 实时变速、悬浮调速面板，兼容渠道 SDK 登录，免 root 免 Xposed。">
-  <meta name="keywords" content="安卓免root变速器,游戏变速器,游戏加速,变速齿轮,1x-20x,免root,游戏加速器,KamiSpeed,耳神速">
+  <meta name="description" content="KamiSpeed（耳神速）是一款开源安卓免 root 游戏变速器，支持 0.1x~50.0x 实时变速与 0x 暂停，独立沙盒容器，兼容 Android 11~16 与主流渠道 SDK 登录。">
+  <meta name="keywords" content="安卓免root变速器,游戏变速器,游戏加速,变速齿轮,0.1x-50x,免root,游戏加速器,KamiSpeed,耳神速">
   <meta name="theme-color" content="#0b0e13">
   <meta name="google-site-verification" content="TL6sgbHVo1xp2n9uwuK4u9u9Uaq8h6F4ETRsDgQ0fXk" />
   <style>
@@ -107,7 +107,7 @@
     <div class="logo">⚡</div>
     <h1>KamiSpeed</h1>
     <div class="brand-sub">耳神速</div>
-    <p class="tagline">开源安卓免 root 游戏变速器 · 1x ~ 20x</p>
+    <p class="tagline">开源安卓免 root 游戏变速器 · 0.1x ~ 50.0x · 一键暂停</p>
     <div class="btn-row">
       <a class="btn btn-primary" id="download" href="KamiSpeed.apk">⬇ 下载 APK</a>
       <a class="btn btn-ghost" href="https://github.com/Mimikami/KamiSpeed">GitHub 仓库</a>
@@ -116,18 +116,18 @@
   </header>
 
   <div class="phone">
-    <img src="assets/MuMu-20261007-111135-398.png" alt="KamiSpeed 截图">
+    <img src="assets/screenshot-v1.0.png" alt="KamiSpeed 截图">
   </div>
 
   <section class="wrap">
     <h2 class="section-title">功能特性</h2>
     <div class="features">
-      <div class="feature"><h3>免 root</h3><p>基于虚拟容器技术，游戏跑在 KamiSpeed 自己的进程里，不改系统、不刷机。</p></div>
-      <div class="feature"><h3>1x ~ 20x 实时变速</h3><p>拖动滑杆即时生效，时间轴全程连续不回跳，对局节奏稳定。</p></div>
-      <div class="feature"><h3>悬浮调速面板</h3><p>游戏内悬浮面板 / 半圆小球，随时调速、开关、± 微调。</p></div>
-      <div class="feature"><h3>兼容渠道 SDK</h3><p>访客 Service / 自广播进程内托管，U8 / TFY 等渠道登录可正常完成。</p></div>
-      <div class="feature"><h3>快捷启动</h3><p>收藏常用游戏，一键以当前倍率启动。</p></div>
-      <div class="feature"><h3>开源 GPL-3.0</h3><p>源码完全开放，欢迎 Star / Fork / PR。</p></div>
+      <div class="feature"><h3>免 Root 独立容器</h3><p>游戏运行在隔离的 :guest 沙盒进程中，不改系统、不刷机，兼容 Android 11 ~ 16 与主流渠道 SDK。</p></div>
+      <div class="feature"><h3>0.1x ~ 50.0x &amp; 0x 暂停</h3><p>支持慢放、极速与一键暂停，时间轴连续不回跳，提供 Native / Java / H5 三档模式。</p></div>
+      <div class="feature"><h3>智能悬浮面板</h3><p>分段滑杆、自定义快捷倍率、防误触锁与闲置自动贴边，记忆上次位置与展开/收起状态。</p></div>
+      <div class="feature"><h3>单游配置 &amp; 存档备份</h3><p>每款游戏独立保存倍率与伪装设置，支持沙盒存档 ZIP 一键备份、恢复与重置。</p></div>
+      <div class="feature"><h3>Material 3 现代界面</h3><p>游戏大厅一键启动、首次权限体检与厂商防杀指引，支持深浅色、主题色与中英切换。</p></div>
+      <div class="feature"><h3>开源 GPL-3.0</h3><p>源码完全开放，无广告无收费，欢迎 Star / Fork / PR。</p></div>
     </div>
   </section>
 
@@ -135,10 +135,10 @@
     <h2 class="section-title">快速上手</h2>
     <div class="steps">
       <ol>
-        <li>下载并安装 APK（首次打开按提示允许悬浮窗权限）</li>
-        <li>打开 KamiSpeed，勾选开关并拖动滑杆设置倍率</li>
-        <li>点「＋ 添加」把游戏加到主面板，点击启动</li>
-        <li>游戏内通过悬浮面板实时调速；✕ 收成小球，点小球展开</li>
+        <li>下载并安装 APK，首次打开按顶部体检卡授予悬浮窗、通知与忽略电池优化权限</li>
+        <li>点「＋ 添加」将游戏加入大厅，可点齿轮为每款游戏单独设置默认倍率与模式</li>
+        <li>点击「启动」进入游戏，悬浮窗首次默认展开，后续自动记忆位置与展开/收起状态</li>
+        <li>游戏内可通过滑杆、快捷倍率、暂停键或音量键实时调速</li>
       </ol>
     </div>
   </section>

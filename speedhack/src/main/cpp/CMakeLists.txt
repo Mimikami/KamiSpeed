@@ -4,12 +4,15 @@ project(speedhack C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
+find_package(bytehook REQUIRED CONFIG)
+
 add_library(speedhack SHARED
-        elf_util.c
         speedhack.c)
 
-# liblog / libdl 直接用名字链接即可，现代 NDK 里 dl 系列符号已在 libc 中
-target_link_libraries(speedhack log dl)
+target_link_libraries(speedhack PRIVATE
+        bytehook::bytehook
+        log
+        dl)
 
 target_compile_options(speedhack PRIVATE
         -Wall
@@ -21,4 +24,6 @@ target_compile_options(speedhack PRIVATE
         -ffunction-sections
         -fdata-sections)
 
-target_link_options(speedhack PRIVATE -Wl,--gc-sections)
+target_link_options(speedhack PRIVATE
+        -Wl,--gc-sections
+        -Wl,-z,max-page-size=16384)

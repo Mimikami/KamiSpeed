@@ -4,64 +4,137 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_panel"
     android:orientation="vertical"
-    android:paddingLeft="12dp"
-        android:paddingRight="12dp"
+    android:paddingStart="12dp"
     android:paddingTop="10dp"
-        android:paddingBottom="10dp">
+    android:paddingEnd="12dp"
+    android:paddingBottom="10dp">
 
+    <!-- Header bar: drag handle, speed readout, mini HUD, lock, home/stop, collapse -->
     <LinearLayout
-        android:layout_width="match_parent"
+        android:id="@+id/headerBar"
+        android:layout_width="264dp"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/tvPanelTitle"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:paddingTop="4dp"
-        android:paddingBottom="4dp"
-            android:text="⚡ 变速"
-            android:textColor="#8A97A8"
-            android:textSize="12sp" />
+            android:paddingEnd="6dp"
+            android:paddingBottom="4dp"
+            android:text="⚡"
+            android:textColor="#2EE588"
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/tvPanelSpeed"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="1.0x"
-            android:textColor="#37D67A"
+            android:text="2.0x"
+            android:textColor="#2EE588"
             android:textSize="18sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/btnPanelClose"
-            android:layout_width="wrap_content"
+            android:id="@+id/tvPanelHud"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:padding="4dp"
-            android:text="✕"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="-- FPS · 0 hooks"
             android:textColor="#8A97A8"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/btnLock"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:gravity="center"
+            android:text="🔓"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/btnPanelHome"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:gravity="center"
+            android:text="⌂"
+            android:textColor="#9FB0C4"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/btnPanelClose"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:gravity="center"
+            android:text="✕"
+            android:textColor="#9FB0C4"
             android:textSize="14sp" />
     </LinearLayout>
 
+    <!-- Row 1: Pause/Resume, Quick Preset Chips, Master Enable Switch -->
     <LinearLayout
-        android:layout_width="220dp"
+        android:layout_width="264dp"
         android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnPause"
+            android:layout_width="34dp"
+            android:layout_height="28dp"
+            android:background="@drawable/bg_chip"
+            android:gravity="center"
+            android:text="⏸"
+            android:textColor="#E2E8F0"
+            android:textSize="13sp" />
+
+        <HorizontalScrollView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/chipContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swPanel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="0dp" />
+    </LinearLayout>
+
+    <!-- Row 2: Precision segmented slider (0.1x .. 50.0x) -->
+    <LinearLayout
+        android:layout_width="264dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/btnMinus"
             style="?android:attr/borderlessButtonStyle"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:minWidth="0dp"
+            android:minHeight="0dp"
             android:padding="0dp"
             android:text="−"
-            android:textColor="#C9D3E0"
+            android:textColor="#E2E8F0"
             android:textSize="18sp" />
 
         <SeekBar
@@ -69,27 +142,30 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:max="190" />
+            android:max="1000" />
 
         <Button
             android:id="@+id/btnPlus"
             style="?android:attr/borderlessButtonStyle"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:minWidth="0dp"
+            android:minHeight="0dp"
             android:padding="0dp"
             android:text="+"
-            android:textColor="#C9D3E0"
+            android:textColor="#E2E8F0"
             android:textSize="18sp" />
     </LinearLayout>
 
-    <androidx.appcompat.widget.SwitchCompat
-        android:id="@+id/swPanel"
-        android:layout_width="wrap_content"
+    <TextView
+        android:id="@+id/tvTurboWarn"
+        android:layout_width="264dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:text="启用"
-        android:textColor="#8A97A8"
-        android:textSize="12sp" />
+        android:gravity="center"
+        android:text="@string/float_turbo_warn"
+        android:textColor="#F59E0B"
+        android:textSize="10sp"
+        android:visibility="gone" />
 
 </LinearLayout>

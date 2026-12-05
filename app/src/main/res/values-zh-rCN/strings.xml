@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KamiSpeed</string>
+    <string name="app_header_title">KamiSpeed · 耳神速</string>
+    <string name="app_subtitle">开源安卓免 Root 游戏变速器</string>
+
+    <!-- Navigation -->
+    <string name="tab_games">游戏</string>
+    <string name="tab_settings_diag">设置</string>
+
+    <!-- Notification & FloatUi -->
+    <string name="notif_channel_name">变速引擎</string>
+    <string name="notif_channel_desc">保持变速引擎与游戏内悬浮窗在后台运行</string>
+    <string name="notif_status_paused">已暂停 · %1$s</string>
+    <string name="notif_status_running">运行中 · %1$.1fx · 已挂钩 %2$d 处</string>
+    <string name="notif_status_ready">已就绪 · 变速未开启</string>
+    <string name="notif_action_enable">开启</string>
+    <string name="notif_action_disable">关闭</string>
+    <string name="notif_action_pause">暂停</string>
+    <string name="notif_action_resume">恢复</string>
+    <string name="notif_action_stop_guest">强停游戏</string>
+    <string name="float_turbo_warn">超高倍率 (&gt;20x) 可能导致物理穿模或网络波动</string>
+
+    <!-- Games Hub -->
+    <string name="action_add_app">添加</string>
+    <string name="action_launch">启动</string>
+    <string name="action_return_game">返回</string>
+    <string name="action_stop_game">强停</string>
+    <string name="action_settings">设置</string>
+    <string name="action_grant">去授权</string>
+    <string name="action_dismiss">收起</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_save">保存</string>
+    <string name="action_copy">复制</string>
+    <string name="action_close">关闭</string>
+
+    <string name="running_pill_title">正在运行：%1$s</string>
+    <string name="empty_games_title">还没有添加游戏</string>
+    <string name="empty_games_desc">把常玩的游戏加进来，即可为每款游戏单独配置倍率、引擎模式、防闪退伪装和沙盒存档备份。</string>
+    <string name="empty_games_cta">添加游戏</string>
+
+    <string name="badge_auto_speed">自动 %1$s</string>
+    <string name="badge_manual_speed">预设 %1$s</string>
+    <string name="badge_abi_warn_32_on_64">仅32位（当前纯64位新机可能无法运行）</string>
+    <string name="badge_abi_warn_64_on_32">仅64位</string>
+
+    <!-- Onboarding / Permissions -->
+    <string name="perm_card_title">新手引导与权限体检</string>
+    <string name="perm_card_subtitle">开启以下关键权限，保证游戏内悬浮窗显示与后台稳定不掉线</string>
+    <string name="perm_overlay">悬浮窗权限</string>
+    <string name="perm_overlay_desc">用于在游戏画面上方显示变速面板与小球</string>
+    <string name="perm_notif">通知权限</string>
+    <string name="perm_notif_desc">维持前台服务保活与通知栏快捷控制</string>
+    <string name="perm_battery">忽略电池优化</string>
+    <string name="perm_battery_desc">防止系统在游戏过程中误杀后台容器</string>
+    <string name="perm_granted">已授权</string>
+    <string name="perm_missing">待开启</string>
+
+    <string name="oem_tip_xiaomi">小米 / HyperOS：请在应用信息中开启「后台弹出界面」与「自启动」。</string>
+    <string name="oem_tip_oppo">OPPO / ColorOS / 一加：请在应用详情 → 耗电管理中允许「完全允许后台行为」。</string>
+    <string name="oem_tip_vivo">vivo / OriginOS：请在 i管家 或应用信息中开启「允许后台高耗电」与「悬浮窗」。</string>
+    <string name="oem_tip_huawei">华为 / 荣耀：请在「应用启动管理」中关闭自动管理，允许后台活动。</string>
+    <string name="oem_tip_samsung">三星 OneUI：请在应用信息 → 电池中设为「不受限制」。</string>
+    <string name="oem_tip_generic">提示：建议在最近任务中锁定 KamiSpeed，并将电池策略设为无限制。</string>
+
+    <!-- Add App Screen -->
+    <string name="add_app_title">添加应用与游戏</string>
+    <string name="search_hint">搜索应用名称或包名…</string>
+    <string name="filter_user_apps">用户应用</string>
+    <string name="filter_games">游戏</string>
+    <string name="filter_all">全部</string>
+    <string name="tag_added">已添加</string>
+    <string name="tag_add">添加</string>
+
+    <!-- Game Config Sheet -->
+    <string name="config_default_speed">默认启动倍率</string>
+    <string name="config_auto_enable">启动游戏时自动开启变速</string>
+    <string name="config_engine_mode">变速引擎模式</string>
+    <string name="mode_native">Native</string>
+    <string name="mode_native_java">Native+Java</string>
+    <string name="mode_native_java_h5">Native+H5</string>
+    <string name="mode_desc_native">最稳最快。Hook 游戏原生 C/C++ 库（Unity / Cocos / UE / Godot）。</string>
+    <string name="mode_desc_java">额外接管 ART / 运行时，兼容纯 Java 或 Flutter 计时器。</string>
+    <string name="mode_desc_h5">额外注入 WebView JS 时间轴，兼容 H5 / 小游戏套壳手游。</string>
+    <string name="config_scale_io">缩放网络 / IO 超时</string>
+    <string name="config_scale_io_desc">缩短 epoll/poll 等待；若出现频繁掉线请关闭。</string>
+    <string name="config_spoof">基础环境伪装</string>
+    <string name="config_spoof_desc">向访客隐藏宿主包名并屏蔽调试标志。</string>
+    <string name="config_launch_activity">启动 Activity</string>
+    <string name="config_launch_default">跟随系统默认 (LAUNCHER)</string>
+    <string name="config_pick_activity">选择启动 Activity</string>
+    <string name="config_sandbox_title">沙盒独立存档</string>
+    <string name="config_sandbox_size">沙盒占用：%1$s</string>
+    <string name="config_backup_zip">备份存档 (ZIP)</string>
+    <string name="config_restore_zip">恢复存档 (ZIP)</string>
+    <string name="config_clear_cache">清理缓存</string>
+    <string name="config_clear_all">重置沙盒</string>
+    <string name="config_remove_game">从游戏大厅移除</string>
+    <string name="msg_backup_ok">存档已备份（%1$s）</string>
+    <string name="msg_restore_ok">已恢复 %1$d 个存档文件</string>
+    <string name="msg_cache_cleared">缓存已清理</string>
+    <string name="msg_data_cleared">沙盒数据已重置</string>
+    <string name="msg_launch_failed_title">启动失败：%1$s</string>
+
+    <!-- Settings & Diagnostics -->
+    <string name="diag_section_title">引擎与兼容性体检</string>
+    <string name="diag_refresh">刷新</string>
+    <string name="diag_copy_report">复制诊断报告</string>
+    <string name="diag_report_copied">诊断报告已复制到剪贴板</string>
+    <string name="diag_guest_proc">独立 :guest 进程</string>
+    <string name="diag_hidden_api">HiddenApiBypass</string>
+    <string name="diag_at_hook">ActivityThread 钩子</string>
+    <string name="diag_am_proxy">AM / ATM 代理</string>
+    <string name="diag_pm_proxy">PM 伪装代理</string>
+    <string name="diag_bytehook">ByteHook 变速底座</string>
+    <string name="diag_status_ok">已就绪</string>
+    <string name="diag_status_idle">待命（启动游戏后激活）</string>
+    <string name="diag_status_fail">异常</string>
+    <string name="diag_device_info">Android %1$s (API %2$d) · %3$s</string>
+    <string name="diag_abi_info">架构：%1$s · 64位=%2$s</string>
+    <string name="diag_hooks_info">已挂钩槽位：%1$d 处 · 模块：%2$s</string>
+    <string name="diag_recent_events">最近事件 (%1$d)</string>
+
+    <string name="float_section_title">悬浮窗与操控</string>
+    <string name="float_enable">开启游戏内悬浮面板</string>
+    <string name="float_show_hud">显示迷你 FPS / Hook 状态</string>
+    <string name="float_auto_fade">闲置自动半透明贴边</string>
+    <string name="float_fade_off">关闭</string>
+    <string name="float_fade_3s">3秒</string>
+    <string name="float_fade_5s">5秒</string>
+    <string name="float_fine_step">± 微调步进</string>
+    <string name="float_presets">快捷倍率芯片</string>
+    <string name="float_presets_reset">恢复默认</string>
+    <string name="volume_key_title">游戏内音量键快捷键</string>
+    <string name="volume_key_off">关闭</string>
+    <string name="volume_key_step">调节倍率 (±步进)</string>
+    <string name="volume_key_pause">一键暂停 / 恢复</string>
+
+    <string name="perm_section_title">权限与防杀后台</string>
+    <string name="appearance_section_title">外观、语言与关于</string>
+    <string name="theme_mode_title">主题模式</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="accent_title">强调色</string>
+    <string name="accent_emerald">翡翠绿</string>
+    <string name="accent_cyan">科技青</string>
+    <string name="accent_amber">琥珀金</string>
+    <string name="accent_violet">紫罗兰</string>
+    <string name="accent_dynamic">动态取色</string>
+    <string name="language_title">界面语言</string>
+    <string name="lang_system">跟随系统</string>
+    <string name="lang_zh">简体中文</string>
+    <string name="lang_en">English</string>
+    <string name="about_version">版本 %1$s · GPL-3.0 开源协议</string>
+</resources>
